@@ -130,8 +130,11 @@ class Part {
       return '';
     }
     final length = string.length;
-    if (length <= maxWidth || maxWidth < 4) {
+    if (length <= maxWidth) {
       return string;
+    }
+    if (maxWidth < 4) {
+      return string.substring(0, maxWidth < 0 ? 0 : maxWidth);
     }
     if (offset > length) {
       offset = length;
@@ -140,7 +143,7 @@ class Part {
       offset = length - (maxWidth - 3);
     }
     const abrevMarker = '...';
-    if (offset <= 4) {
+    if (offset <= 4 || maxWidth < 7) {
       return string.substring(0, maxWidth - 3) + abrevMarker;
     }
 

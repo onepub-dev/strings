@@ -307,7 +307,7 @@ class Strings {
   /// ```
   /// The minimum string for [maxWidth] is 4
   static String abbreviate(String? string, int maxWidth, {int offset = 0}) =>
-      Part.abbreviate(string, maxWidth);
+      Part.abbreviate(string, maxWidth, offset: offset);
 
   /// Returns the joined elements of the [list].
   ///
