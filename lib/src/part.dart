@@ -271,7 +271,7 @@ class Part {
       throw ArgumentError('The right bounding character was missing');
     }
 
-    final within = string.substring(leftIndex + 1, rightIndex);
+    final within = string.substring(leftIndex + left.length, rightIndex);
     return within;
   }
 
