@@ -298,14 +298,22 @@ class Strings {
   static List<String> lastPartition(String? string, String? separator) =>
       Part.lastPartition(string, separator);
 
-  /// Abbreviate a string to [maxWidth] by truncating the
-  /// string and adding '...' to the truncated string.
+  /// Shortens [string] to at most [maxWidth] UTF-16 code units,
+  /// including the ellipsis markers. Null returns an empty string.
   ///
-  /// If [string] is null an empty string is returned.
+  /// A width below four truncates without an ellipsis; non-positive widths
+  /// return an empty string. A string that fits is returned unchanged.
+  /// When abbreviation is needed, [offset] up to four (including negative
+  /// values) or a width below seven uses a prefix and trailing ellipsis.
+  /// For wider results, an offset into the middle produces leading and
+  /// trailing ellipses; near or beyond the end, it retains the suffix.
+  /// Like String.substring, offsets and widths can split a grapheme or
+  /// surrogate pair.
+  ///
   /// ```dart
   /// Strings.abbreviate('Hello World', 6) == 'Hel...'
+  /// Strings.abbreviate('abcdefghijklmno', 10, offset: 5) == '...fghi...'
   /// ```
-  /// The minimum string for [maxWidth] is 4
   static String abbreviate(String? string, int maxWidth, {int offset = 0}) =>
       Part.abbreviate(string, maxWidth, offset: offset);
 
@@ -369,10 +377,12 @@ class Strings {
       Part.right(string, take, pad: pad);
 
   /// Returns the string bounded by the [left] and [right] delimiters.
-  /// Throws an [ArgumentError] exception if either of the delimiters
-  /// are missing.
-  /// If there are nested delimiters we return the outer most
-  /// delimiters.
+  /// Matches literally and case-sensitively, after the entire first left
+  /// delimiter and before the last right delimiter. Nested delimiters
+  /// return the outermost content. Empty left/right delimiters denote
+  /// the start/end of the string respectively.
+  /// Throws [ArgumentError] if either delimiter is missing, or if the chosen
+  /// delimiters overlap or are reversed. Matching uses UTF-16 code units.
   /// ``` dart
   ///  final result= Strings.within("<AnInstance>", '<', '>');
   ///  result == 'AnInstance';

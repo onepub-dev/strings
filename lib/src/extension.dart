@@ -49,16 +49,14 @@ extension StringEx on String {
   List<String> lastPartition(String? separator) =>
       Part.lastPartition(this, separator);
 
-  /// Abbreviate a string to [maxWidth] by truncating the
-  /// string and adding '...' to then truncated string.
-  /// If [offset] is passed then the we begin abbreviating
-  /// from that index into the string.
+  /// Shortens this string, with [maxWidth] and [offset] in UTF-16 code units.
+  /// See the static Strings.abbreviate method for ellipsis and offset behavior.
+  ///
   /// ```dart
   /// 'Hello World'.abbreviate(6) == 'Hel...'
   /// ```
-  /// The minimum value for [maxWidth] is 4
   String abbreviate(int maxWidth, {int offset = 0}) =>
-      Part.abbreviate(this, maxWidth);
+      Part.abbreviate(this, maxWidth, offset: offset);
 
   /// true if the the String is Blank.
   /// A string that is zero length or only contains whitespace is

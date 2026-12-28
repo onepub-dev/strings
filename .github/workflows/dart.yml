@@ -1,0 +1,43 @@
+name: Dart checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sdk: ['3.7.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - run: dart pub get --enforce-lockfile
+      # lint_hard 6.2.1 has a known included-file deprecation warning on
+      # recent SDKs. Continue to fail on errors and lint infos.
+      - run: dart analyze --fatal-infos --no-fatal-warnings
+        if: matrix.sdk == 'stable'
+      - run: dart test
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: dart pub get --enforce-lockfile
+      - run: dart compile js -O2 tool/verify_parts.dart -o /tmp/verify-parts.js
+      - run: node /tmp/verify-parts.js
+      - run: dart compile wasm -O2 tool/verify_parts.dart -o /tmp/verify-parts.wasm
+      - run: node tool/run_wasm.mjs /tmp/verify-parts

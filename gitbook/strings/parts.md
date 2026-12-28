@@ -131,9 +131,16 @@ Strings.abbreviate('A long Sentence', 9);
 
 `maxWidth` includes the three dots in the result.
 
-The public `offset` argument is currently ignored by both `Strings.abbreviate` and the `String` extension. Passing a non-zero offset does not change the result.
+Both the static and extension methods honor the `offset` argument. Offsets up to four (including negative values) use a prefix and trailing ellipsis. For widths of seven or more, a middle offset can produce two ellipses and an offset near or beyond the end can retain the suffix. Widths four through six use a trailing ellipsis.
 
-Widths below four return the original string unchanged.
+Widths below four truncate without an ellipsis. Non-positive widths return an empty string. Widths and offsets count UTF-16 code units, as in Dart's `String.substring`; a boundary may split a grapheme or surrogate pair.
+
+```dart
+Strings.abbreviate('abcdefghijklmno', 10, offset: 5);
+-> ...fghi...
+'abcdefghijklmno'.abbreviate(10, offset: 12);
+-> ...ijklmno
+```
 
 If the string fits within `maxWidth`, it is returned unchanged.
 
@@ -297,7 +304,7 @@ Strings.right(null, 4, pad: Pad.left);
 static String within(String string, String left, String right)
 ```
 
-Returns the text after the first left delimiter and before the last right delimiter. Missing delimiters throw `ArgumentError`. The implementation advances one code unit after the left match, so use a single-code-unit left delimiter. All arguments must be non-null.
+Returns the text after the entire first left delimiter and before the last right delimiter. Matching is literal and case-sensitive, using UTF-16 code units. Empty left and right delimiters denote the start and end respectively. Adjacent delimiters return an empty string. Missing, overlapping or reversed delimiters throw `ArgumentError`. All arguments must be non-null.
 
 ```dart
 Strings.within('<AnInstance>', '<', '>');
