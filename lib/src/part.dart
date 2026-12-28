@@ -113,41 +113,34 @@ class Part {
     ];
   }
 
-  /// Abbreviate a string to [maxWidth] by truncating the
-  /// string and adding '...' to then truncated string.
-  /// ```dart
-  /// Strings.abbreviate('Hello World', 6) == 'Hel...'
-  /// ```
-  /// Pass an [offset] to to start the abbreviation from the given
-  /// [offset].  The returned string will included everything before
-  /// the offset plus as well as the abreviate text staring from the offset.
-  /// If [maxWidth] is less than 4 then we just truncate the string
-  /// to the given width.
-  /// If [string] is shorter than maxWidth we just return [string].
-  /// If [string] is null we return an empty string.
+  /// Abbreviate using a leading, trailing or paired ellipsis.
+  /// See the public Strings.abbreviate method for width and offset semantics.
   static String abbreviate(String? string, int maxWidth, {int offset = 0}) {
     if (string == null) {
       return '';
     }
     final length = string.length;
-    if (length <= maxWidth || maxWidth < 4) {
+    if (length <= maxWidth) {
       return string;
     }
-    if (offset > length) {
-      offset = length;
-    }
-    if (length - offset < maxWidth - 3) {
-      offset = length - (maxWidth - 3);
-    }
-    const abrevMarker = '...';
-    if (offset <= 4) {
-      return string.substring(0, maxWidth - 3) + abrevMarker;
+    if (maxWidth < 4) {
+      return string.substring(0, maxWidth < 0 ? 0 : maxWidth);
     }
 
-    if (offset + maxWidth - 3 < length) {
-      return abrevMarker + abbreviate(string.substring(offset), maxWidth - 3);
+    const marker = '...';
+    final payloadWidth = maxWidth - 3;
+    final latestOffset = length - payloadWidth;
+    if (offset > latestOffset) {
+      offset = latestOffset;
     }
-    return abrevMarker + string.substring(length - (maxWidth - 3));
+    if (offset <= 4 || maxWidth < 7) {
+      return string.substring(0, payloadWidth) + marker;
+    }
+    if (offset < latestOffset) {
+      // Only slice the retained characters, not the entire remaining input.
+      return marker + string.substring(offset, offset + maxWidth - 6) + marker;
+    }
+    return marker + string.substring(latestOffset);
   }
 
   /// Hides part of a string by replace the characters between
@@ -261,18 +254,20 @@ class Part {
   /// delimiters.
   static String within(String string, String left, String right) {
     final leftIndex = string.indexOf(left);
-    final rightIndex = string.lastIndexOf(right);
-
     if (leftIndex == -1) {
       throw ArgumentError('The left bounding character was missing');
     }
 
+    final rightIndex = string.lastIndexOf(right);
     if (rightIndex == -1) {
       throw ArgumentError('The right bounding character was missing');
     }
 
-    final within = string.substring(leftIndex + 1, rightIndex);
-    return within;
+    final start = leftIndex + left.length;
+    if (start > rightIndex) {
+      throw ArgumentError('The bounding delimiters overlap or are reversed');
+    }
+    return string.substring(start, rightIndex);
   }
 
   /// Returns the left most part of a string upto,

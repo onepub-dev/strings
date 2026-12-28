@@ -1,3 +1,10 @@
+# Unreleased
+
+- Fix multi-character left delimiters in within, and report missing, reversed or overlapping bounds consistently.
+- Honor abbreviate offsets in both public entry points and enforce maximum widths, including widths under four.
+- Avoid copying the remainder of a long string when abbreviating from the middle.
+- Document and test literal delimiter and UTF-16 width/offset semantics.
+
 # 4.2.0
 - Add countMatches for non-overlapping literal counting.
 - Add substringAfter, substringAfterLast and substringBeforeLast.
