@@ -1,4 +1,4 @@
-# Unreleased
+# 4.2.1
 
 - Fix multi-character left delimiters in within, and report missing, reversed or overlapping bounds consistently.
 - Honor abbreviate offsets in both public entry points and enforce maximum widths, including widths under four.
